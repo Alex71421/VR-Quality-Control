@@ -1,5 +1,6 @@
 package vrqualitycontrol;
 
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
 
@@ -9,53 +10,71 @@ public class QualityControl {
     private final Map<String, Helmet> helmets;
     private final Map<Integer, Employee> employees;
     private final List<ControlAct> acts;
+    private final DatabaseRepository repository;
 
     public QualityControl(Map<Integer, HelmetModel> models, Map<Integer, CheckItem> checkItems,
                           Map<String, Helmet> helmets, Map<Integer, Employee> employees,
-                          List<ControlAct> acts) {
+                          List<ControlAct> acts, DatabaseRepository repository) {
         this.models = models;
         this.checkItems = checkItems;
         this.helmets = helmets;
         this.employees = employees;
         this.acts = acts;
+        this.repository = repository;
     }
 
-    public boolean registerHelmet(String serial, int modelId, String batch) {
+    public boolean registerHelmet(String serial, int modelId, String batch) throws SQLException {
         if (helmets.containsKey(serial)) {
             System.out.println("Шлем " + serial + " уже зарегистрирован");
             return false;
         }
+        repository.insertHelmet(serial, modelId, batch);
         HelmetModel model = models.get(modelId);
         helmets.put(serial, new Helmet(serial, model, batch));
         return true;
     }
 
-    public ControlAct createAct(String serial, String date, String inspectorName) {
-        int maxId = 0;
-        for (ControlAct existingAct : acts) {
-            maxId = Math.max(maxId, existingAct.getActId());
+    public ControlAct createAct(String serial, String date, String inspectorName) throws SQLException {
+        int[] ids = repository.createAct(serial, date, inspectorName);
+        int actId = ids[0];
+        int employeeId = ids[1];
+
+        Employee inspector = employees.get(employeeId);
+        if (inspector == null) {
+            inspector = new Employee(employeeId, inspectorName);
+            employees.put(employeeId, inspector);
         }
-        int actId = maxId + 1;
+
         Helmet helmet = helmets.get(serial);
-        Employee inspector = getOrAddEmployee(inspectorName);
         ControlAct act = new ControlAct(actId, helmet, date, inspector, null);
         acts.add(act);
         return act;
     }
 
-    private Employee getOrAddEmployee(String fullName) {
-        int maxId = 0;
-        for (Employee employee : employees.values()) {
-            if (employee.getFullName().equals(fullName)) {
-                return employee;
-            }
-            maxId = Math.max(maxId, employee.getEmployeeId());
+    public boolean addResult(ControlAct act, CheckItem item, boolean passed, String defect) throws SQLException {
+        if (!act.addResult(item, passed, defect)) {
+            return false;
         }
+        repository.insertCheckResult(act.getActId(), item.getItemId(), passed, defect);
+        return true;
+    }
 
-        int employeeId = maxId + 1;
-        Employee employee = new Employee(employeeId, fullName);
-        employees.put(employeeId, employee);
-        return employee;
+    public String closeAct(ControlAct act) throws SQLException {
+        String decision = act.closeAct();
+        if (decision == null) {
+            return null;
+        }
+        repository.updateActDecision(act.getActId(), decision);
+        return decision;
+    }
+
+    public ControlAct getAct(int actId) {
+        for (ControlAct act : acts) {
+            if (act.getActId() == actId) {
+                return act;
+            }
+        }
+        return null;
     }
 
     public CheckItem getCheckItem(int itemId) {
