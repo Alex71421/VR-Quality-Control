@@ -44,6 +44,10 @@ public class ControlAct {
     }
 
     public boolean addResult(CheckItem item, boolean passed, String defect) {
+        if (item.getModel().getModelId() != helmet.getModel().getModelId()) {
+            System.out.println("Пункт " + item.getItemId() + " не относится к модели шлема " + helmet.getModel().getName());
+            return false;
+        }
         int itemId = item.getItemId();
         for (CheckResult result : results) {
             if (result.getItem().getItemId() == itemId) {
