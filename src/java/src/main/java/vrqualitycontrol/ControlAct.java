@@ -44,6 +44,10 @@ public class ControlAct {
     }
 
     public boolean addResult(CheckItem item, boolean passed, String defect) {
+        if (decision != null) {
+            System.out.println("Акт " + actId + " уже закрыт");
+            return false;
+        }
         if (item.getModel().getModelId() != helmet.getModel().getModelId()) {
             System.out.println("Пункт " + item.getItemId() + " не относится к модели шлема " + helmet.getModel().getName());
             return false;
@@ -57,6 +61,10 @@ public class ControlAct {
         }
         results.add(new CheckResult(item, passed, defect));
         return true;
+    }
+
+    void loadResult(CheckItem item, boolean passed, String defect) {
+        results.add(new CheckResult(item, passed, defect));
     }
 
     private String decide() {

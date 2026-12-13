@@ -200,7 +200,7 @@ public class DatabaseRepository {
             while (rs.next()) {
                 ControlAct act = actsById.get(rs.getInt("act_id"));
                 CheckItem item = checkItems.get(rs.getInt("item_id"));
-                act.addResult(item, rs.getBoolean("passed"), rs.getString("defect"));
+                act.loadResult(item, rs.getBoolean("passed"), rs.getString("defect"));
             }
         }
     }
