@@ -46,14 +46,17 @@ mvn compile
 mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=demo"
 ```
 
-Отдельные команды:
+Отдельные команды (если запускать после `demo`, команда `create-act` создаст акт 6; используйте номер, который она вывела):
 
 ```powershell
 mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=register VR1-0004 1 P-12"
 mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=create-act VR1-0004 2026-10-26 'Петров И. С.'"
-mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=add-result 5 1 true"
-mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=close-act 5"
-mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=protocol 5"
+mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=add-result 6 1 true"
+mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=add-result 6 2 true"
+mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=add-result 6 3 true"
+mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=add-result 6 4 true"
+mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=close-act 6"
+mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=protocol 6"
 mvn exec:java "-Dexec.mainClass=vrqualitycontrol.Main" "-Dexec.args=defects 2026-10-20 2026-10-31"
 ```
 
