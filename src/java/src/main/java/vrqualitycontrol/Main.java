@@ -63,7 +63,7 @@ public class Main {
                     }
                     String decision = control.closeAct(actToClose);
                     if (decision == null) {
-                        System.out.println("Нельзя закрыть акт без результатов проверки.");
+                        System.out.println("Нельзя закрыть акт: заполнены не все пункты проверки модели.");
                     } else {
                         System.out.println("Акт " + actToClose.getActId() + " закрыт. Решение: " + decision);
                     }

@@ -60,12 +60,27 @@ public class QualityControl {
     }
 
     public String closeAct(ControlAct act) throws SQLException {
+        if (!hasAllModelCheckItems(act)) {
+            System.out.println("В акте " + act.getActId() + " заполнены не все пункты проверки модели");
+            return null;
+        }
         String decision = act.closeAct();
         if (decision == null) {
             return null;
         }
         repository.updateActDecision(act.getActId(), decision);
         return decision;
+    }
+
+    private boolean hasAllModelCheckItems(ControlAct act) {
+        int modelId = act.getHelmet().getModel().getModelId();
+        int requiredCount = 0;
+        for (CheckItem item : checkItems.values()) {
+            if (item.getModel().getModelId() == modelId) {
+                requiredCount++;
+            }
+        }
+        return requiredCount > 0 && act.getResults().size() == requiredCount;
     }
 
     public ControlAct getAct(int actId) {

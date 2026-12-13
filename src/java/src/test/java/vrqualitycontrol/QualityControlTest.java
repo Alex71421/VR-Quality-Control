@@ -119,6 +119,8 @@ class QualityControlTest {
         control.registerHelmet("VR1-0003", 1, "P-12");
         ControlAct act = control.createAct("VR1-0003", "2026-10-25", "Петров И. С.");
         control.addResult(act, control.getCheckItem(1), true, "");
+        control.addResult(act, control.getCheckItem(2), true, "");
+        control.addResult(act, control.getCheckItem(3), true, "");
         control.addResult(act, control.getCheckItem(4), false, "Нечёткость изображения по краям");
 
         assertEquals("брак", control.closeAct(act));
@@ -139,10 +141,13 @@ class QualityControlTest {
         control.registerHelmet("VR1-0003", 1, "P-12");
         ControlAct act = control.createAct("VR1-0003", "2026-10-25", "Петров И. С.");
         control.addResult(act, control.getCheckItem(1), true, "");
+        control.addResult(act, control.getCheckItem(2), true, "");
+        control.addResult(act, control.getCheckItem(3), true, "");
+        control.addResult(act, control.getCheckItem(4), true, "");
         assertEquals("годен", control.closeAct(act));
 
-        assertFalse(control.addResult(act, control.getCheckItem(2), false, "Сколы корпуса"));
-        assertEquals(1, countQuery("SELECT COUNT(*) FROM check_result WHERE act_id = ?", 5));
+        assertFalse(control.addResult(act, control.getCheckItem(1), false, "Сколы корпуса"));
+        assertEquals(4, countQuery("SELECT COUNT(*) FROM check_result WHERE act_id = ?", 5));
     }
 
     @Test
@@ -172,6 +177,16 @@ class QualityControlTest {
         String emptyPeriodText = capturePrint(new DefectReport(reloaded.getModels(), reloaded.getActs(), "2026-11-01", "2026-11-30"));
         assertTrue(emptyPeriodText.contains("VR-One - 0"));
         assertTrue(emptyPeriodText.contains("VR-One Pro - 0"));
+    }
+
+    @Test
+    void t14_closePartiallyFilledActRemainsUnclosed() throws SQLException {
+        control.registerHelmet("VR1-0003", 1, "P-12");
+        ControlAct act = control.createAct("VR1-0003", "2026-10-25", "Петров И. С.");
+        control.addResult(act, control.getCheckItem(1), true, "");
+
+        assertNull(control.closeAct(act));
+        assertNull(stringQuery("SELECT decision FROM control_act WHERE act_id = ?", 5));
     }
 
     private static void resetDatabase(DatabaseConfig config) throws IOException, SQLException {
